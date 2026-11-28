@@ -1,4 +1,4 @@
-import {BaseEdge, EdgeLabelRenderer, type EdgeProps, useInternalNode,} from '@xyflow/react'
+import {BaseEdge, EdgeLabelRenderer, type EdgeProps, useInternalNode, useReactFlow,} from '@xyflow/react'
 
 import {
     memo,
@@ -9,7 +9,7 @@ import {
     useLayoutEffect,
     useMemo,
     useRef,
-    useState, createContext, useEffect,
+    useState, createContext, useEffect, type MouseEventHandler,
 } from 'react'
 
 import {Button, Collapse, Flex} from 'antd'
@@ -31,7 +31,7 @@ import {createRenderCountDict} from "@/shared/dev/useRenderCountDictRef.tsx";
 import {devLog} from "@/shared/dev/isDevLoggingEnabled.ts";
 import {useEventHandling} from "@/shared/hooks/useEventHandling.ts";
 import {createNormalEvent, type NormalEvent} from "@/shared/lib/events.ts";
-
+import type {MouseEvent} from "react"
 
 const FloatingEdge = memo(FloatingEdge1)
 
@@ -310,6 +310,27 @@ function FloatingEdgeLabelCard1({
 
     const currentData = data.currentData
 
+    const {fitView, getZoom} = useReactFlow();
+
+    const goToNode = (nodeId: string) => {
+        fitView({
+            nodes: [{id: nodeId}],
+            duration: 800,
+            padding: 0.5,
+            maxZoom: getZoom(),
+            minZoom: getZoom()
+        });
+    };
+
+    const goToSourceNode = (event: MouseEvent<HTMLElement>) => {
+        goToNode(data.currentData.fromId)
+        event.stopPropagation()
+    }
+    const goToDestNode = (event: MouseEvent<HTMLElement>) => {
+        goToNode(data.currentData.toId)
+        event.stopPropagation()
+    }
+
     return (
         <div
             ref={cardRef}
@@ -339,6 +360,10 @@ function FloatingEdgeLabelCard1({
                             <Flex vertical>
                                 <div>{currentData.label}</div>
                                 <div>{currentData.id}</div>
+                                <Flex vertical={false}>
+                                    <Button onClick={goToSourceNode}>Go to source</Button>
+                                    <Button onClick={goToDestNode}>Go to dest</Button>
+                                </Flex>
                             </Flex>
                         ),
                         children: (
