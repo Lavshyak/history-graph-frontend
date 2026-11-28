@@ -57,14 +57,15 @@ function App() {
 
 
     return (
-        <ForceRerenderProvider>
-            <QueryClientProvider client={queryClient}>
-                <InitGenContext1 value={initGenContextValue}>
-                    <NodeDatasStateManagerProvider>
-                        <EdgeDatasStateManagerProvider>
-                            <GraphDataHasChangesProvider>
-                                <ReactFlowProvider>
-                                    {/*<div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: '100%', height: '100%' }}>
+        <div style={{height: '100vh'}}>
+            <ForceRerenderProvider>
+                <QueryClientProvider client={queryClient}>
+                    <InitGenContext1 value={initGenContextValue}>
+                        <NodeDatasStateManagerProvider>
+                            <EdgeDatasStateManagerProvider>
+                                <GraphDataHasChangesProvider>
+                                    <ReactFlowProvider>
+                                        {/*<div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: '100%', height: '100%' }}>
                                 {JSON.stringify(pos)}
                                 <div style={{backgroundColor: 'white', width: '90%', height: '90%', alignSelf: 'center'}} onClick={(event)=>{
                                     setPos({l: event.clientX, t: event.clientY})
@@ -73,14 +74,15 @@ function App() {
                                 </div>
                             </div>*/}
 
-                                    <GraphEditorPage/>
-                                </ReactFlowProvider>
-                            </GraphDataHasChangesProvider>
-                        </EdgeDatasStateManagerProvider>
-                    </NodeDatasStateManagerProvider>
-                </InitGenContext1>
-            </QueryClientProvider>
-        </ForceRerenderProvider>
+                                        <GraphEditorPage/>
+                                    </ReactFlowProvider>
+                                </GraphDataHasChangesProvider>
+                            </EdgeDatasStateManagerProvider>
+                        </NodeDatasStateManagerProvider>
+                    </InitGenContext1>
+                </QueryClientProvider>
+            </ForceRerenderProvider>
+        </div>
     )
 }
 
