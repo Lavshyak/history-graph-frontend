@@ -151,6 +151,12 @@ function FloatingEdge1(props: EdgeProps<XfEdge>) {
         )
         const {sx, sy, tx, ty} = getEdgeParams(sorted[0], sorted[1])
 
+        // Геометрия считается по отсортированной паре, чтобы раскладка лейблов
+        // была стабильной. Но если реальный source оказался вторым в сортировке,
+        // путь надо пройти в обратную сторону — иначе стрелка нарисуется на
+        // ноде с меньшим id, а не на настоящем target.
+        const isReversed = sorted[0].id !== source
+
         return getSpecialPath(
             {
                 sourceX: sx,
@@ -161,8 +167,9 @@ function FloatingEdge1(props: EdgeProps<XfEdge>) {
             pathDelta,
             deltaMultiplier,
             extraOffset,
+            isReversed,
         )
-    }, [sourceNode, targetNode, pathDelta, deltaMultiplier, extraOffset])
+    }, [sourceNode, targetNode, source, pathDelta, deltaMultiplier, extraOffset])
 
     const strokeColor = (() => {
         if (isGenerallyMarkedForDelete) return '#ff000044'

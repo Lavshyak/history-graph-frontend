@@ -18,12 +18,18 @@ export type GetSpecialPathParams = {
  * @param extraOffset - collision offset. The whole edge is stretched by it so its
  *   apex (the point the label sits on) lands exactly where the card is placed, so
  *   the card always stays ON its edge instead of floating next to it.
+ * @param reversed - the passed source/target are in the sorted (canonical) order,
+ *   but the actual edge direction is opposite. The curve itself must stay the same
+ *   (its center, apex and label position are already computed from the canonical
+ *   order), so we only swap the endpoints of the path. That makes the path end on
+ *   the real target, which is where the arrow must be drawn.
  */
 export const getSpecialPath = (
     {sourceX, sourceY, targetX, targetY}: GetSpecialPathParams,
     delta: number,
     deltaMultiplier: number,
     extraOffset = 0,
+    reversed = false,
 ) => {
     devLog("getSpecialPath", true)
     /*
@@ -68,14 +74,23 @@ export const getSpecialPath = (
         2 * (1 - t) * t * centerY +
         t * t * targetY;
 
+    // Направление обхода пути. Для reversed начальная и конечная точки меняются
+    // местами, но контрольная точка остаётся той же — это ровно та же самая
+    // кривая, просто пройденная в обратную сторону. Поэтому вершина кривой, а
+    // значит и позиция лейбла, не меняются.
+    const startX = reversed ? targetX : sourceX;
+    const startY = reversed ? targetY : sourceY;
+    const endX = reversed ? sourceX : targetX;
+    const endY = reversed ? sourceY : targetY;
+
     return {
-        path: `M ${sourceX} ${sourceY} Q ${centerX} ${centerY} ${targetX} ${targetY}`,
+        path: `M ${startX} ${startY} Q ${centerX} ${centerY} ${endX} ${endY}`,
         labelX,
         labelY,
         // Конец пути и направление касательной в нём: нужны, чтобы нарисовать
         // стрелку самим (SVG рисует marker-end только в конце всего составного path).
-        endX: targetX,
-        endY: targetY,
-        endAngle: Math.atan2(targetY - centerY, targetX - centerX),
+        endX,
+        endY,
+        endAngle: Math.atan2(endY - centerY, endX - centerX),
     };
 };
