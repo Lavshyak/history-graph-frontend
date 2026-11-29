@@ -58,6 +58,7 @@ import {
     EdgePathChangingNotifyContext,
     EdgePathPublishRequestContext
 } from "@/entities/FloatingEdge/FloatingEdge.tsx";
+import {GraphJsonContext, useGraphJson} from "@/entities/GraphJsonContext.ts";
 
 export function GraphBoard() {
     useRenderCountLogging('GraphBoard', true)
@@ -219,6 +220,26 @@ export function GraphBoard() {
     const edgePathChangingNotify = useRef(edgePathChangedEvent.emit).current
     const edgePathPublishRequestEvent = useRef(createNormalEvent<void>()).current
 
+    const graphJsonValue = useGraphJson()
+
+    const [fromJsonToJsonButtonsEnabled, setFromJsonToJsonButtonsEnabled] = useState(true)
+
+    const fromJson = () => {
+        setFromJsonToJsonButtonsEnabled(false)
+        navigator.clipboard.readText().then(text => {
+            graphJsonValue.fromJson(JSON.parse(text))
+            setFromJsonToJsonButtonsEnabled(true)
+        })
+    }
+
+    const toJson = () => {
+        setFromJsonToJsonButtonsEnabled(false)
+        const nodesEdges = graphJsonValue.toJson()
+        navigator.clipboard.writeText(JSON.stringify(nodesEdges)).then(()=>{
+            setFromJsonToJsonButtonsEnabled(true)
+        })
+    }
+
     return (
         <Splitter
             className='all-view-splitter'
@@ -359,6 +380,8 @@ export function GraphBoard() {
                                         update
                                     </button>
                                     <button onClick={() => forceRerender()}>force rerender</button>
+                                    <Button disabled={!fromJsonToJsonButtonsEnabled} onClick={fromJson}>fromJson</Button>
+                                    <Button disabled={!fromJsonToJsonButtonsEnabled} onClick={toJson}>toJson</Button>
                                     <RenderCountView/>
                                 </Splitter.Panel>
                             </Splitter>

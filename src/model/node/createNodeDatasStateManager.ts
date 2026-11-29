@@ -23,6 +23,7 @@ type NodesStateEvents = {
 		nodeDataId: NodeDataIdType
 		nodeData: NodeData
 	}>
+	nodeRemovedEvent : NormalKeyedListenableEvent<NodeDataIdType, NodeDataIdType>
 }
 
 export type NodeDatasStateManager = {
@@ -36,6 +37,7 @@ export type NodeDatasStateManager = {
 		nodeUpdatedDataPart: Partial<NodeUpdatedData>,
 	): void
 	markNodeForDelete(nodeId: string, isMarkForDelete: boolean): void
+	clear(): void
 
 	nodesStateEvents: NodesStateEvents
 	allNodeDatasMap: ReadonlyMap<NodeDataIdType, NodeData>
@@ -57,6 +59,7 @@ export function createNodeDatasStateManager(): NodeDatasStateManager {
 			nodeDataId: NodeDataIdType
 			nodeData: NodeData
 		}>(),
+		nodeRemovedEvent: createNormalKeyedEvent<NodeDataIdType,NodeDataIdType>()
 	}
 
 	const allNodeDatasMap: Map<NodeDataIdType, NodeData> = new Map()
@@ -184,6 +187,16 @@ export function createNodeDatasStateManager(): NodeDatasStateManager {
 				oldNodeData: oldNodeData,
 				newNodeData: newNodeData,
 			})
+		},
+		clear(){
+			const nodeIds = [...allNodeDatasMap.values()].map(n=>n.currentData.id)
+			allNodeDatasMap.clear()
+			updatedNodeDataIdsSet.clear()
+			markedForDeleteNodeDataIdsSet.clear()
+			createdNodeDataIdsSet.clear()
+			for(const nodeId of nodeIds){
+				nodesStateEvents.nodeRemovedEvent.emit(nodeId, nodeId)
+			}
 		},
 		nodesStateEvents: nodesStateEvents as NormalListenableEventsContainer<
 			typeof nodesStateEvents

@@ -32,7 +32,7 @@ export type EdgeDatasStateManager = {
 export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: NormalListenableEvent<{
     nodeId: NodeDataIdType,
     markedForDeleteState: boolean
-}>, nodeRemovedEvent: NormalListenableEvent<{ nodeId: NodeDataIdType }>): EdgeDatasStateManager {
+}>, nodeRemovedEvent: NormalListenableEvent<NodeDataIdType>): EdgeDatasStateManager {
     const edgesStateEvents = {
         edgeDataUpdatedEvent: createNormalKeyedEvent<{
             oldEdgeData: EdgeData,
@@ -46,7 +46,7 @@ export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: Nor
     const nodeIdToEdgeIdsMap: Map<NodeDataIdType, EdgeDataIdType[]> = new Map()
     const updatedEdgeDataIdsSet: Set<EdgeDataIdType> = new Set<EdgeDataIdType>()
 
-    nodeRemovedEvent.on(({nodeId}) => {
+    nodeRemovedEvent.on((nodeId) => {
         const edgeIds = nodeIdToEdgeIdsMap.get(nodeId)
         if (!edgeIds) return;
 

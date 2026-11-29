@@ -25,7 +25,7 @@ export function EdgeDatasStateManagerProvider({children}: { children: ReactNode 
                 }
             })
 
-            const nodeRemovedEvent = createNormalEvent<{ nodeId: NodeDataIdType }>()
+            const nodeRemovedEvent = nodeDatasStateManager.nodesStateEvents.nodeRemovedEvent
 
             return createEdgeDatasStateManager(nodeMarkedForDeleteEvent, nodeRemovedEvent)
         })()
