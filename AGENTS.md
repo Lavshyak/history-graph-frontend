@@ -5,3 +5,4 @@ It serves as the frontend for a service designed to visualize events or news in 
 The backend is not ready yet—don’t bother asking about it.
 Feel free to communicate with the developer in Russian, but keep your technical thinking in English.
 Use AGENTS_MEMORY.md, but do not store any secrets in it. Don’t clutter up this file.
+If you have been asked to perform a specific task, do not carry out other tasks that are unrelated to it. For example, if you are asked to paint a button, do not add `randomSeed` to `initGenContext`.

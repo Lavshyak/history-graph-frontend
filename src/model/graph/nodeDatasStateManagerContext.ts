@@ -7,7 +7,8 @@ export const NodeDatasStateManagerContext = createContext<NodeDatasStateManager>
     markedForDeleteNodeDataIdsSet: new Set(),
     nodesStateEvents: {
         nodeDataUpdatedEvent: createNormalKeyedEvent(),
-        nodeAddedEvent: createNormalEvent()
+        nodeAddedEvent: createNormalEvent(),
+        nodeRemovedEvent: createNormalKeyedEvent()
     },
     updatedNodeDataIdsSet: new Set(),
     createdNodeDataIdsSet: new Set(),
@@ -18,6 +19,8 @@ export const NodeDatasStateManagerContext = createContext<NodeDatasStateManager>
     markNodeForDelete(): void {
     },
     updateNodeData(): void {
+    },
+    clear(): void {
     }
 })
 

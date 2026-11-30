@@ -41,6 +41,10 @@ export function GraphChangesSummary1() {
         rerenderThis
     )
 
+    useEventHandling(nodeDatasStateManager.nodesStateEvents.nodeRemovedEvent,
+        rerenderThis
+    )
+
     useEventHandling(edgeDatasStateManager.edgesStateEvents.edgeAddedEvent,
         rerenderThis
     )

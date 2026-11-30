@@ -23,6 +23,7 @@ export type EdgeDatasStateManager = {
     addEdgeFromCreated(edgeSourceData: EdgeSourceData): void
     updateEdgeData(edgeId: EdgeDataIdType, edgeUpdatedDataPart: Partial<EdgeUpdatedData>): void
     markEdgeForDelete(edgeId: string, isMarkForDelete: boolean): void
+    clear(): void
 
     edgesStateEvents: EdgesStateEvents,
     allEdgeDatasMap: ReadonlyMap<EdgeDataIdType, EdgeData>,
@@ -52,8 +53,24 @@ export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: Nor
 
         nodeIdToEdgeIdsMap.delete(nodeId)
         edgeIds.forEach(edgeId => {
+            const edgeData = allEdgeDatasMap.get(edgeId)
             allEdgeDatasMap.delete(edgeId)
             updatedEdgeDataIdsSet.delete(edgeId)
+
+            // Убираем id удалённой связи из списка второй ноды, иначе при
+            // удалении этой ноды мы попытаемся удалить уже несуществующую связь.
+            if (edgeData) {
+                const otherNodeId = edgeData.sourceData.fromId === nodeId
+                    ? edgeData.sourceData.toId
+                    : edgeData.sourceData.fromId
+                const otherNodeEdgeIds = nodeIdToEdgeIdsMap.get(otherNodeId)
+                if (otherNodeEdgeIds) {
+                    const filteredEdgeIds = otherNodeEdgeIds.filter(otherEdgeId => otherEdgeId !== edgeId)
+                    if (filteredEdgeIds.length === 0) nodeIdToEdgeIdsMap.delete(otherNodeId)
+                    else nodeIdToEdgeIdsMap.set(otherNodeId, filteredEdgeIds)
+                }
+            }
+
             edgesStateEvents.edgeRemovedEvent.emit({edgeDataId: edgeId})
         })
     })
@@ -103,7 +120,7 @@ export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: Nor
 
             allEdgeDatasMap.set(edgeSourceData.id, newEdgeData);
 
-            const relatedNodes = [edgeSourceData.fromId, edgeSourceData.toId]
+            const relatedNodes = new Set([edgeSourceData.fromId, edgeSourceData.toId])
             relatedNodes.forEach(nodeId => {
                 const edges = nodeIdToEdgeIdsMap.get(nodeId)
                 if(!edges){
@@ -132,7 +149,7 @@ export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: Nor
 
             allEdgeDatasMap.set(edgeSourceData.id, newEdgeData);
 
-            const relatedNodes = [edgeSourceData.fromId, edgeSourceData.toId]
+            const relatedNodes = new Set([edgeSourceData.fromId, edgeSourceData.toId])
             relatedNodes.forEach(nodeId => {
                 const edges = nodeIdToEdgeIdsMap.get(nodeId)
                 if(!edges){
@@ -188,6 +205,15 @@ export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: Nor
                 oldEdgeData: oldEdgeData,
                 newEdgeData: newEdgeData
             })
+        },
+        clear() {
+            const edgeIds = [...allEdgeDatasMap.keys()]
+            allEdgeDatasMap.clear()
+            nodeIdToEdgeIdsMap.clear()
+            updatedEdgeDataIdsSet.clear()
+            for (const edgeId of edgeIds) {
+                edgesStateEvents.edgeRemovedEvent.emit({edgeDataId: edgeId})
+            }
         },
         edgesStateEvents: edgesStateEvents as NormalListenableEventsContainer<typeof edgesStateEvents>,
         allEdgeDatasMap: allEdgeDatasMap as ReadonlyMap<EdgeDataIdType, EdgeData>,

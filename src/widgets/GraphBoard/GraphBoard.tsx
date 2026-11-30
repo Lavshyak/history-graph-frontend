@@ -58,7 +58,7 @@ import {
     EdgePathChangingNotifyContext,
     EdgePathPublishRequestContext
 } from "@/entities/FloatingEdge/FloatingEdge.tsx";
-import {GraphJsonContext, useGraphJson} from "@/entities/GraphJsonContext.ts";
+import {type GraphJson, useGraphJson} from "@/entities/GraphJsonContext.ts";
 
 export function GraphBoard() {
     useRenderCountLogging('GraphBoard', true)
@@ -87,6 +87,10 @@ export function GraphBoard() {
     const xfNodesCount = useStore(xfNodesStore, state => state.xfNodes.length)
     const addXfNode = useCallback(
         (nodeId: NodeDataIdType) => xfNodesStore.getState().addXfNode(nodeId),
+        [xfNodesStore],
+    )
+    const removeXfNode = useCallback(
+        (nodeId: NodeDataIdType) => xfNodesStore.getState().removeXfNode(nodeId),
         [xfNodesStore],
     )
     const applyXfNodeChanges = useCallback(
@@ -177,6 +181,13 @@ export function GraphBoard() {
     )
 
     useEventHandling(
+        nodeDatasStateManager.nodesStateEvents.nodeRemovedEvent,
+        nodeId => {
+            removeXfNode(nodeId)
+        },
+    )
+
+    useEventHandling(
         edgeDatasStateManager.edgesStateEvents.edgeAddedEvent,
         ({edgeDataId}) => {
             addXfEdge(edgeDataId)
@@ -224,20 +235,54 @@ export function GraphBoard() {
 
     const [fromJsonToJsonButtonsEnabled, setFromJsonToJsonButtonsEnabled] = useState(true)
 
-    const fromJson = () => {
+    const fromJson = async () => {
         setFromJsonToJsonButtonsEnabled(false)
-        navigator.clipboard.readText().then(text => {
-            graphJsonValue.fromJson(JSON.parse(text))
+        try {
+            const text = await navigator.clipboard.readText()
+            const nodesEdges: GraphJson = JSON.parse(text)
+            const nodeIds = new Set(nodesEdges.nodes.map(node => node.id))
+            const validEdges = nodesEdges.edges.filter(
+                edge => nodeIds.has(edge.fromId) && nodeIds.has(edge.toId),
+            )
+
+            // В JSON нет координат нод, поэтому раскладываем импортированный граф
+            // так же, как при первичной загрузке, иначе все ноды встанут в (0, 0).
+            const positions = await prettifyGraph(
+                nodesEdges.nodes.map(node => node.id),
+                validEdges.map(edge => ({
+                    id: edge.id,
+                    source: edge.fromId,
+                    target: edge.toId,
+                })),
+                useToggleStore.getState().isSortGraph,
+            )
+            positions.forEach(({nodeId, position}) => {
+                recommendedNodePositionsOnAdd.set(nodeId, position)
+            })
+
+            graphJsonValue.fromJson(nodesEdges)
+
+            requestAnimationFrame(() => {
+                setLayoutRevision(revision => revision + 1)
+                void reactFlowInstance.fitView()
+            })
+        } catch (error) {
+            console.error('Could not load graph from JSON', error)
+        } finally {
             setFromJsonToJsonButtonsEnabled(true)
-        })
+        }
     }
 
-    const toJson = () => {
+    const toJson = async () => {
         setFromJsonToJsonButtonsEnabled(false)
-        const nodesEdges = graphJsonValue.toJson()
-        navigator.clipboard.writeText(JSON.stringify(nodesEdges)).then(()=>{
+        try {
+            const nodesEdges = graphJsonValue.toJson()
+            await navigator.clipboard.writeText(JSON.stringify(nodesEdges, null, 2))
+        } catch (error) {
+            console.error('Could not save graph to JSON', error)
+        } finally {
             setFromJsonToJsonButtonsEnabled(true)
-        })
+        }
     }
 
     return (

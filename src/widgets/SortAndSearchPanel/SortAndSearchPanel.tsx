@@ -1,7 +1,9 @@
-import { useContext, useState, useMemo, useEffect, useRef } from 'react'
+import { useContext, useState, useRef } from 'react'
 import { NodeDatasStateManagerContext } from '@/model/graph/nodeDatasStateManagerContext.ts'
 import { Collapse, Flex } from 'antd'
 import { useToggleStore } from '@/shared/UiStore/useToggleStore.ts'
+import { useEventHandling } from '@/shared/hooks/useEventHandling.ts'
+import { useThrottledRerender } from '@/shared/hooks/useThrottledRerender.ts'
 
 import sort from '@/shared/assets/sort.svg'
 import '@/widgets/SortAndSearchPanel/style.css'
@@ -14,12 +16,6 @@ const SEARCH_RESULT_LIMIT = 200
 export default function SortAndSearchPanel() {
 	const nodeDatasStateManager = useContext(NodeDatasStateManagerContext)
 
-	const initialData = useMemo(
-		() => Array.from(nodeDatasStateManager.allNodeDatasMap.values()),
-		[nodeDatasStateManager],
-	)
-
-	const [data, setData] = useState(initialData.map(el => el.currentData))
 	const [search, setSearch] = useState<string>('')
 	const [operand, setOperand] = useState<boolean>(false)
 	const ref = useRef<HTMLDivElement>(null)
@@ -28,15 +24,34 @@ export default function SortAndSearchPanel() {
 		state => state.toggleOpenPanelSearchAndSort,
 	)
 
-	useEffect(() => {
-		setData(
-			initialData
-				.map(el => el.currentData)
-				.sort(
-					(a, b) => new Date(a.timeTo).getTime() - new Date(b.timeTo).getTime(),
+	// Раньше панель снимала снимок нод один раз при монтировании и не
+	// обновлялась: после добавления/удаления нод (например, импорта графа)
+	// в поиске оставались старые данные. Теперь читаем карту на каждом рендере,
+	// а события лишь просят перерисоваться с троттлингом.
+	const rerenderThis = useThrottledRerender()
+	useEventHandling(nodeDatasStateManager.nodesStateEvents.nodeAddedEvent, rerenderThis)
+	useEventHandling(nodeDatasStateManager.nodesStateEvents.nodeRemovedEvent, rerenderThis)
+	useEventHandling(nodeDatasStateManager.nodesStateEvents.nodeDataUpdatedEvent, rerenderThis)
+
+	const searchLowerCaseAndTrim = search.toLowerCase().trim()
+	const data = Array.from(nodeDatasStateManager.allNodeDatasMap.values())
+		.map(el => el.currentData)
+		.filter(
+			obj =>
+				obj.title.toLowerCase().trim().includes(searchLowerCaseAndTrim) ||
+				obj.description
+					.toLowerCase()
+					.trim()
+					.includes(searchLowerCaseAndTrim) ||
+				obj.keywords.some(el =>
+					el.toLowerCase().trim().includes(searchLowerCaseAndTrim),
 				),
 		)
-	}, [initialData])
+		.sort((a, b) =>
+			operand
+				? b.timeTo.getTime() - a.timeTo.getTime()
+				: a.timeTo.getTime() - b.timeTo.getTime(),
+		)
 
 	const onChangeClosePanel = (event: React.MouseEvent<HTMLDivElement>) => {
 		const ref_ = ref.current
@@ -44,32 +59,6 @@ export default function SortAndSearchPanel() {
 			toggleOpenPanelSearchAndSort(false) // close panel (state from zustand)
 		}
 	}
-
-	useEffect(() => {
-		const searchLowerCaseAndTrim = search.toLowerCase().trim()
-
-		const findSearch = initialData
-			.map(el => el.currentData)
-			.filter(
-				obj =>
-					obj.title.toLowerCase().trim().includes(searchLowerCaseAndTrim) ||
-					obj.description
-						.toLowerCase()
-						.trim()
-						.includes(searchLowerCaseAndTrim) ||
-					obj.keywords.some(el =>
-						el.toLowerCase().trim().includes(searchLowerCaseAndTrim),
-					),
-			)
-
-		setData(
-			findSearch.sort((a, b) =>
-				operand
-					? b.timeTo.getTime() - a.timeTo.getTime()
-					: a.timeTo.getTime() - b.timeTo.getTime(),
-			),
-		)
-	}, [operand, search, initialData])
 
 	return (
 		<div

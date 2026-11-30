@@ -34,7 +34,7 @@ function App() {
                 const raw = params.get(paramName)
                 if (!raw) return 0
                 const parsed = Number.parseInt(raw)
-                if (!parsed || Number.isNaN(parsed) || parsed < 0 || parsed > 100000) throw new Error("invalid value of n URL param")
+                if ((!parsed && parsed!=0) || Number.isNaN(parsed) || parsed < 0 || parsed > 100000) throw new Error("invalid value of n URL param")
                 return parsed
             }
 

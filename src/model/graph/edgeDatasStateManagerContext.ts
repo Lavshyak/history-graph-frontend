@@ -17,6 +17,8 @@ export const EdgeDatasStateManagerContext = createContext<EdgeDatasStateManager>
     markEdgeForDelete(): void {
     },
     updateEdgeData(): void {
+    },
+    clear(): void {
     }
 
 })
