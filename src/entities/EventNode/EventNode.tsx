@@ -1,10 +1,13 @@
 import { Handle, type NodeProps, Position } from '@xyflow/react'
-import { Button, Collapse, Flex } from 'antd'
-import {createContext, type CSSProperties, memo, useContext, useMemo, useState} from 'react'
+import { Button, Collapse, Dropdown, Flex, type MenuProps } from 'antd'
+import {createContext, type CSSProperties, memo, useContext, useMemo, useReducer, useState} from 'react'
 
 import type { XfNode } from '@/shared/types/xyflow.ts'
 import { NodeDatasStateManagerContext } from '@/model/graph/nodeDatasStateManagerContext.ts'
+import { EdgeDatasStateManagerContext } from '@/model/graph/edgeDatasStateManagerContext.ts'
+import type { EdgeData } from '@/model/edge/edgeData.ts'
 import { useKeyedEventHandling } from '@/shared/hooks/useKeyedEventHandling.ts'
+import { useGraphNavigation } from '@/shared/hooks/useGraphNavigation.ts'
 import { EditableContext } from '@/entities/EdgeLabelLayout/contexts.ts'
 import RenderCountView from '@/shared/dev/RenderCountView.tsx'
 import {devLog} from "@/shared/dev/isDevLoggingEnabled.ts";
@@ -47,6 +50,16 @@ const styleEditableFieldInNode: CSSProperties = {
 	fontFamily: 'system-ui, Avenir, Helvetica, Arial, sans-serif',
 }
 
+// Подпись второй строки в пункте выпадающего меню (id ноды/концов связи).
+const styleRelatedItemHint: CSSProperties = {
+	fontSize: 11,
+	opacity: 0.7,
+	maxWidth: 260,
+	overflow: 'hidden',
+	textOverflow: 'ellipsis',
+	whiteSpace: 'nowrap',
+}
+
 // memo: после измерения нод xyflow перерисовывает все NodeWrapper'ы, а внутри
 // у нас тяжёлый antd Collapse. На графе в 1000 нод эта волна ре-рендеров давала
 // ~секунду блокировки сразу после монтирования.
@@ -68,6 +81,8 @@ const ConnectionFromNodeIdEventContext = createContext<NormalListenableEvent<str
 function EventNode1({ id: thisNodeId }: NodeProps<XfNode>) {
 	devLog("EventNode1", true)
 	const nodeDatasStateContext = useContext(NodeDatasStateManagerContext)
+	const edgeDatasStateContext = useContext(EdgeDatasStateManagerContext)
+	const {goToNode, goToEdge} = useGraphNavigation()
 	const initialData = useMemo(
 		() => nodeDatasStateContext.allNodeDatasMap.get(thisNodeId),
 		[nodeDatasStateContext, thisNodeId],
@@ -114,9 +129,73 @@ function EventNode1({ id: thisNodeId }: NodeProps<XfNode>) {
 			setData(newNodeData)
 		},
 	)
+
+	// Списки связей и соседей строятся из менеджеров данных. Связи меняются без
+	// изменения данных ноды, поэтому при открытии меню принудительно
+	// перерисовываемся: подписка на все рёбра заставила бы перерисовываться
+	// каждый узел графа при добавлении любой связи.
+	const [, refreshRelatedElements] = useReducer(revision => revision + 1, 0)
+
 	if (!data) {
 		return <>no data for node id {thisNodeId}</>
 	}
+
+	const relatedEdgeDatas = (
+		edgeDatasStateContext.nodeIdToEdgeIdsMap.get(thisNodeId) ?? []
+	)
+		.map(edgeId => edgeDatasStateContext.allEdgeDatasMap.get(edgeId))
+		.filter((edgeData): edgeData is EdgeData => edgeData !== undefined)
+
+	// Сосед — второй конец связи. Set убирает дубли, если между нодами
+	// несколько связей.
+	const relatedNodeIds = [
+		...new Set(
+			relatedEdgeDatas.map(({currentData}) =>
+				currentData.fromId === thisNodeId
+					? currentData.toId
+					: currentData.fromId,
+			),
+		),
+	]
+
+	const relatedEdgeMenuItems: MenuProps['items'] =
+		relatedEdgeDatas.length > 0
+			? relatedEdgeDatas.map(edgeData => {
+				const {id, label, fromId, toId} = edgeData.currentData
+				return {
+					key: `edge:${id}`,
+					label: (
+						<Flex vertical>
+							<span>{label || '(no label)'}</span>
+							<span style={styleRelatedItemHint}>
+								{fromId} → {toId}
+							</span>
+						</Flex>
+					),
+					onClick: () => goToEdge(fromId, toId),
+				}
+			})
+			: [{key: 'no-related-edges', label: 'no related edges', disabled: true}]
+
+	const relatedNodeMenuItems: MenuProps['items'] =
+		relatedNodeIds.length > 0
+			? relatedNodeIds.map(nodeId => {
+				const relatedNodeData =
+					nodeDatasStateContext.allNodeDatasMap.get(nodeId)
+				return {
+					key: `node:${nodeId}`,
+					label: (
+						<Flex vertical>
+							<span>
+								{relatedNodeData?.currentData.title ?? '(no title)'}
+							</span>
+							<span style={styleRelatedItemHint}>{nodeId}</span>
+						</Flex>
+					),
+					onClick: () => goToNode(nodeId),
+				}
+			})
+			: [{key: 'no-related-nodes', label: 'no related nodes', disabled: true}]
 
 	return (
 		<div>
@@ -183,6 +262,41 @@ function EventNode1({ id: thisNodeId }: NodeProps<XfNode>) {
 											</div>
 											<div style={{ fontSize: 11, textAlign: 'start' }}>
 												id: {thisNodeId}
+											</div>
+											{/* stopPropagation: иначе клик по меню
+											    сворачивает/разворачивает Collapse. */}
+											<div
+												className='nodrag nopan'
+												onClick={event => event.stopPropagation()}
+												style={{
+													display: 'flex',
+													flexWrap: 'wrap',
+													gap: 8,
+													marginTop: 6,
+												}}
+											>
+												<Dropdown
+													menu={{items: relatedEdgeMenuItems}}
+													onOpenChange={open => {
+														if (open) refreshRelatedElements()
+													}}
+													trigger={['click']}
+												>
+													<Button size='small'>
+														edges ({relatedEdgeDatas.length})
+													</Button>
+												</Dropdown>
+												<Dropdown
+													menu={{items: relatedNodeMenuItems}}
+													onOpenChange={open => {
+														if (open) refreshRelatedElements()
+													}}
+													trigger={['click']}
+												>
+													<Button size='small'>
+														nodes ({relatedNodeIds.length})
+													</Button>
+												</Dropdown>
 											</div>
 										</Flex>
 									),

@@ -27,6 +27,9 @@ export type EdgeDatasStateManager = {
 
     edgesStateEvents: EdgesStateEvents,
     allEdgeDatasMap: ReadonlyMap<EdgeDataIdType, EdgeData>,
+    // Связи, касающиеся ноды. Нужны карточкам нод, чтобы не перебирать все
+    // рёбра графа при построении списка связей и соседей.
+    nodeIdToEdgeIdsMap: ReadonlyMap<NodeDataIdType, readonly EdgeDataIdType[]>,
     updatedEdgeDataIdsSet: Set<EdgeDataIdType>,
 }
 
@@ -217,6 +220,7 @@ export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: Nor
         },
         edgesStateEvents: edgesStateEvents as NormalListenableEventsContainer<typeof edgesStateEvents>,
         allEdgeDatasMap: allEdgeDatasMap as ReadonlyMap<EdgeDataIdType, EdgeData>,
+        nodeIdToEdgeIdsMap: nodeIdToEdgeIdsMap as ReadonlyMap<NodeDataIdType, readonly EdgeDataIdType[]>,
         updatedEdgeDataIdsSet: updatedEdgeDataIdsSet
     }
 }

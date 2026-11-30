@@ -4,6 +4,7 @@ import {createNormalEvent, createNormalKeyedEvent} from "@/shared/lib/events.ts"
 
 export const EdgeDatasStateManagerContext = createContext<EdgeDatasStateManager>({
     allEdgeDatasMap: new Map(),
+    nodeIdToEdgeIdsMap: new Map(),
     edgesStateEvents: {
         edgeDataUpdatedEvent: createNormalKeyedEvent(),
         edgeAddedEvent: createNormalEvent(),

@@ -1,4 +1,4 @@
-import {BaseEdge, EdgeLabelRenderer, type EdgeProps, useInternalNode, useReactFlow,} from '@xyflow/react'
+import {BaseEdge, EdgeLabelRenderer, type EdgeProps, useInternalNode,} from '@xyflow/react'
 
 import {
     memo,
@@ -32,6 +32,7 @@ import {devLog} from "@/shared/dev/isDevLoggingEnabled.ts";
 import {useEventHandling} from "@/shared/hooks/useEventHandling.ts";
 import {createNormalEvent, type NormalEvent} from "@/shared/lib/events.ts";
 import type {MouseEvent} from "react"
+import {useGraphNavigation} from "@/shared/hooks/useGraphNavigation.ts";
 
 const FloatingEdge = memo(FloatingEdge1)
 
@@ -321,17 +322,7 @@ function FloatingEdgeLabelCard1({
 
     const currentData = data.currentData
 
-    const {fitView, getZoom} = useReactFlow();
-
-    const goToNode = (nodeId: string) => {
-        fitView({
-            nodes: [{id: nodeId}],
-            duration: 800,
-            padding: 0.5,
-            maxZoom: getZoom(),
-            minZoom: getZoom()
-        });
-    };
+    const {goToNode} = useGraphNavigation();
 
     const goToSourceNode = (event: MouseEvent<HTMLElement>) => {
         goToNode(data.currentData.fromId)
