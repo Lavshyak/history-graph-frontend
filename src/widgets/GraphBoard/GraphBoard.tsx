@@ -385,7 +385,7 @@ export function GraphBoard() {
                                         </div>
                                     </div>
                                 </Splitter.Panel>
-                                <Splitter.Panel collapsible>
+                                <Splitter.Panel defaultSize={"30%"} collapsible={{start: true, end: true, showCollapsibleIcon: true}}>
                                     <div
                                         style={{
                                             backgroundColor: 'white',
