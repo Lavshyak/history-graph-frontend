@@ -1,0 +1,7 @@
+This is a React/TypeScript frontend project using React Flow. It currently employs CSR (Client-Side Rendering) and static pages, with Vite used for testing and debugging.
+The GitHub repository for this project is: https://github.com/Lavshyak/history-graph-frontend.
+The project is currently in the development and experimentation phase.
+It serves as the frontend for a service designed to visualize events or news in the form of a graph.
+The backend is not ready yet—don’t bother asking about it.
+Feel free to communicate with the developer in Russian, but keep your technical thinking in English.
+Use AGENTS_MEMORY.md, but do not store any secrets in it. Don’t clutter up this file.
