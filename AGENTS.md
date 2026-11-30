@@ -4,5 +4,5 @@ The project is currently in the development and experimentation phase.
 It serves as the frontend for a service designed to visualize events or news in the form of a graph.
 The backend is not ready yet—don’t bother asking about it.
 Feel free to communicate with the developer in Russian, but keep your technical thinking in English.
-Read/write AGENTS_MEMORY.md, but do not store any secrets in it. Write down things there that could speed up your next session. Don’t clutter up this file.
+AGENTS_MEMORY.md is the project's long-term memory: read it at the start of every session and actively keep it up to date. After solving a non-trivial problem, write a short note there — non-obvious architecture decisions, gotchas, conventions, file locations, useful commands. Write it in caveman style: terse, answer first, fluff gone, every technical fact kept. Drop articles and filler, one idea per sentence, never drop negations; keep paths, code, commands, numbers and errors verbatim. No broken grammar, no "me think". Extend existing sections instead of duplicating notes, but don’t clutter it up.
 If you have been asked to perform a specific task, do not carry out other tasks that are unrelated to it. For example, if you are asked to paint a button, do not add `randomSeed` to `initGenContext`.
