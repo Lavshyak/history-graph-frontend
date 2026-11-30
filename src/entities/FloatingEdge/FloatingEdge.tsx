@@ -80,6 +80,9 @@ export type EdgePathChanging = {
     path?: string,
     markerEnd?: string,
     endTip?: EdgePathEndTip,
+    // Цвет линии и стрелки. CombinedEdgesOur рисует все пути одним <svg>, поэтому
+    // без этого ребро нельзя покрасить отдельно (например, пометить на удаление).
+    stroke?: string,
     deleted?: boolean
 }
 
@@ -208,8 +211,9 @@ function FloatingEdge1(props: EdgeProps<XfEdge>) {
             markerEnd: markerEnd,
             path: path,
             endTip: {x: endX, y: endY, angle: endAngle},
+            stroke: strokeColor,
         })
-    }, [edgePathChangingNotify, thisEdgeId, markerEnd, path, endX, endY, endAngle])
+    }, [edgePathChangingNotify, thisEdgeId, markerEnd, path, endX, endY, endAngle, strokeColor])
 
     useEffect(() => {
         publishPath()
@@ -348,7 +352,7 @@ function FloatingEdgeLabelCard1({
             <div
                 style={{
                     position: 'absolute',
-                    backgroundColor: data.isExplicitlyMarkedForDelete
+                    backgroundColor: isGenerallyMarkedForDelete
                         ? 'var(--graph-node-overlay-deleted)'
                         : data.sourceOrCreated == 'created'
                             ? 'var(--graph-node-overlay-created)'

@@ -9,16 +9,19 @@ import {useEventHandling} from "@/shared/hooks/useEventHandling.ts";
 
 export const EdgePathChangedEventContext = createContext<NormalListenableEvent<EdgePathChanging>>(emptyNormalListenableEvent())
 
-type EdgePath = {path: string, markerEnd?: string, endTip?: EdgePathEndTip}
+type EdgePath = {path: string, markerEnd?: string, endTip?: EdgePathEndTip, stroke?: string}
 
 // Все пути рёбер — независимые подпути ('M ...'), поэтому их можно склеить в один
-// атрибут d. Порядок обхода Map — порядок добавления рёбер.
-function buildCombinedPath(edgeIdToPathMap: ReadonlyMap<string, EdgePath>) {
-    let d = ''
-    for (const {path} of edgeIdToPathMap.values()) {
-        d += path
+// атрибут d. Но цвет у рёбер разный (обычное / созданное / помеченное на удаление),
+// поэтому склеиваем не всё подряд, а группы с одинаковым цветом: на каждую группу
+// получается один <path>. Порядок обхода Map — порядок добавления рёбер.
+function buildCombinedPaths(edgeIdToPathMap: ReadonlyMap<string, EdgePath>) {
+    const pathsByStroke = new Map<string, string>()
+    for (const {path, stroke} of edgeIdToPathMap.values()) {
+        const key = stroke ?? ''
+        pathsByStroke.set(key, (pathsByStroke.get(key) ?? '') + path)
     }
-    return d
+    return pathsByStroke
 }
 
 /* ---------- стрелки ---------- */
@@ -107,7 +110,9 @@ function readMarkerGeometry(marker: SVGMarkerElement, referenceStrokeWidth: numb
 // Переносит точки маркера в координаты графа: масштаб, поворот по касательной
 // пути и сдвиг в конец пути. Все стрелки одного цвета/стиля складываются в один
 // d, чтобы на весь слой хватило одного-двух <path>.
-function appendArrow(arrows: ArrowPaths, marker: MarkerGeometry, endTip: EdgePathEndTip) {
+// edgeStroke перебивает цвет из <marker>: стрелка должна быть того же цвета, что
+// и линия ребра (например, красной у помеченного на удаление).
+function appendArrow(arrows: ArrowPaths, marker: MarkerGeometry, endTip: EdgePathEndTip, edgeStroke: string | undefined) {
     const cos = Math.cos(endTip.angle)
     const sin = Math.sin(endTip.angle)
 
@@ -127,16 +132,19 @@ function appendArrow(arrows: ArrowPaths, marker: MarkerGeometry, endTip: EdgePat
     // Ориентируемся именно на замкнутость: у открытой стрелки computed fill по
     // умолчанию чёрный (fill не задан), хотя заливать её нельзя, а у замкнутой
     // треугольник с fill: none должен остаться обводкой.
+    const fill = edgeStroke ?? marker.fill
+    const stroke = edgeStroke ?? marker.stroke
+
     if (marker.closed && marker.fill !== 'none') {
-        arrows.filled.set(marker.fill, (arrows.filled.get(marker.fill) ?? '') + subpath)
+        arrows.filled.set(fill, (arrows.filled.get(fill) ?? '') + subpath)
         return
     }
-    if (marker.stroke === 'none') return
+    if (stroke === 'none') return
 
-    const key = `${marker.stroke}|${marker.strokeWidth}`
+    const key = `${stroke}|${marker.strokeWidth}`
     const previous = arrows.stroked.get(key)
     arrows.stroked.set(key, {
-        stroke: marker.stroke,
+        stroke: stroke,
         strokeWidth: marker.strokeWidth,
         d: (previous?.d ?? '') + subpath,
     })
@@ -152,7 +160,7 @@ export function CombinedEdgesOur() {
 
     // Нужен, чтобы получить фактическую толщину линии: markerUnits="strokeWidth"
     // масштабирует стрелку именно от неё.
-    const combinedPathRef = useRef<SVGPathElement>(null)
+    const combinedSvgRef = useRef<SVGSVGElement>(null)
 
     const edgePathChangedEvent = useContext(EdgePathChangedEventContext)
     const edgePathPublishRequestEvent = useContext(EdgePathPublishRequestContext)
@@ -165,14 +173,15 @@ export function CombinedEdgesOur() {
                 path: edgePathChanging.path!,
                 markerEnd: edgePathChanging.markerEnd,
                 endTip: edgePathChanging.endTip,
+                stroke: edgePathChanging.stroke,
             })
         }
 
         setPathRevision(revision => revision + 1)
     })
 
-    const combinedPath = useMemo(
-        () => buildCombinedPath(edgeIdToPathMap),
+    const combinedPaths = useMemo(
+        () => buildCombinedPaths(edgeIdToPathMap),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [pathRevision],
     )
@@ -181,14 +190,17 @@ export function CombinedEdgesOur() {
     // в DOM. Геометрия маркера читается из него, а все стрелки одного цвета/стиля
     // складываются в один <path> — на все рёбра остаётся 1 svg и 2-3 path.
     useEffect(() => {
-        const referenceStrokeWidth = combinedPathRef.current
-            ? parseFloat(getComputedStyle(combinedPathRef.current).strokeWidth) || 1
+        // Нужен, чтобы получить фактическую толщину линии: markerUnits="strokeWidth"
+        // масштабирует стрелку именно от неё. Толщина одинакова для всех групп.
+        const firstPath = combinedSvgRef.current?.querySelector('path')
+        const referenceStrokeWidth = firstPath
+            ? parseFloat(getComputedStyle(firstPath).strokeWidth) || 1
             : 1
 
         const nextArrows: ArrowPaths = {filled: new Map(), stroked: new Map()}
         const markerGeometries = new Map<string, MarkerGeometry | null>()
 
-        for (const {markerEnd, endTip} of edgeIdToPathMap.values()) {
+        for (const {markerEnd, endTip, stroke} of edgeIdToPathMap.values()) {
             if (!markerEnd || !endTip) continue
 
             let markerGeometry = markerGeometries.get(markerEnd)
@@ -201,7 +213,7 @@ export function CombinedEdgesOur() {
                 markerGeometries.set(markerEnd, markerGeometry)
             }
 
-            if (markerGeometry) appendArrow(nextArrows, markerGeometry, endTip)
+            if (markerGeometry) appendArrow(nextArrows, markerGeometry, endTip, stroke)
         }
 
         setArrows(nextArrows)
@@ -217,20 +229,25 @@ export function CombinedEdgesOur() {
     }, [])
 
     return (
-            <svg className="react-flow__edges-combined" aria-hidden="true">
-                <path
-                    ref={combinedPathRef}
-                    className="react-flow__edge-path-combined"
-                    d={combinedPath}
-                    fill="none"
-                />
+            <svg ref={combinedSvgRef} className="react-flow__edges-combined" aria-hidden="true">
+                {/* Цвет задаём инлайн-стилем, а не атрибутом: в атрибутах SVG
+                    var(--graph-edge-*) не разрешается. */}
+                {Array.from(combinedPaths, ([stroke, d]) => (
+                    <path
+                        key={stroke || '__default'}
+                        className="react-flow__edge-path-combined"
+                        d={d}
+                        fill="none"
+                        style={stroke ? {stroke} : undefined}
+                    />
+                ))}
                 {Array.from(arrows.filled, ([fill, d]) => (
                     <path
                         key={fill}
                         className="react-flow__edge-arrow-combined"
                         d={d}
-                        fill={fill}
                         stroke="none"
+                        style={{fill}}
                     />
                 ))}
                 {Array.from(arrows.stroked, ([key, arrow]) => (
@@ -239,10 +256,10 @@ export function CombinedEdgesOur() {
                         className="react-flow__edge-arrow-combined"
                         d={arrow.d}
                         fill="none"
-                        stroke={arrow.stroke}
                         strokeWidth={arrow.strokeWidth}
                         strokeLinecap="round"
                         strokeLinejoin="round"
+                        style={{stroke: arrow.stroke}}
                     />
                 ))}
             </svg>
