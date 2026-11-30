@@ -40,7 +40,7 @@ const targetHandleStyle: CSSProperties = {
 const styleEditableFieldInNode: CSSProperties = {
 	backgroundColor: 'transparent',
 	border: 'none',
-	color: 'black',
+	color: 'var(--graph-node-text)',
 	outline: 'none',
 	padding: '0',
 	fontSize: '14px',
@@ -131,7 +131,7 @@ function EventNode1({ id: thisNodeId }: NodeProps<XfNode>) {
 			)}
 			<div
 				style={{
-					color: 'black',
+					color: 'var(--graph-node-text)',
 					minWidth: '15vh',
 					alignSelf: 'center',
 					alignItems: 'center',
@@ -142,13 +142,12 @@ function EventNode1({ id: thisNodeId }: NodeProps<XfNode>) {
 					style={{
 						position: 'absolute',
 						backgroundColor: data.isExplicitlyMarkedForDelete
-							? 'red'
+							? 'var(--graph-node-overlay-deleted)'
 							: data.sourceOrCreated == 'created'
-								? 'green'
-								: 'white',
+								? 'var(--graph-node-overlay-created)'
+								: 'var(--graph-node-overlay-default)',
 						width: '100%',
 						height: '100%',
-						opacity: data.isExplicitlyMarkedForDelete ? '0.1' : '0.5',
 						zIndex: -1,
 						borderRadius: 10,
 					}}

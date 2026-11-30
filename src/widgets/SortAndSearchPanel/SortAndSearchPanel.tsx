@@ -81,12 +81,12 @@ export default function SortAndSearchPanel() {
 					transform: 'translateY(-50%)',
 					width: '30%',
 					height: '80%',
-					backgroundColor: '#ffffff',
-					boxShadow: '0px 0px 30px #aaaaaa',
+					backgroundColor: 'var(--graph-panel-bg)',
+					boxShadow: 'var(--graph-panel-shadow)',
 					borderRadius: '2rem',
 					overflowY: 'scroll',
 					overflowX: 'hidden',
-					scrollbarColor: '#aaaaaa #ffffff',
+					scrollbarColor: 'var(--graph-border) var(--graph-panel-bg)',
 					scrollbarWidth: 'thin',
 					display: 'flex',
 					flexDirection: 'column',
@@ -100,10 +100,10 @@ export default function SortAndSearchPanel() {
 							margin: '1rem',
 							backgroundColor: 'transparent',
 							outline: 'none',
-							border: '1px solid #aaa',
+							border: '1px solid var(--graph-border)',
 							borderRadius: '0.9rem',
 							padding: '10px',
-							color: '#797979',
+							color: 'var(--graph-muted)',
 							fontFamily: 'system-ui, Avenir, Helvetica, Arial, sans-serif',
 						}}
 						placeholder='Search...'
@@ -153,7 +153,7 @@ export default function SortAndSearchPanel() {
 						/>
 					))}
 					{data.length > SEARCH_RESULT_LIMIT && (
-						<li style={{ color: '#797979', padding: '0.5rem 0', listStyle: 'none' }}>
+						<li style={{ color: 'var(--graph-muted)', padding: '0.5rem 0', listStyle: 'none' }}>
 							показано {SEARCH_RESULT_LIMIT} из {data.length} — уточните запрос
 						</li>
 					)}

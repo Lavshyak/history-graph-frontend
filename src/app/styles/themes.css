@@ -1,0 +1,104 @@
+/*
+  Независимые темы для двух групп:
+  - граф (фон, ноды, связи) — переменные с префиксом --graph-*,
+    задаются атрибутом data-graph-theme на контейнере графа;
+  - остальная страница — переменные с префиксом --page-*,
+    задаются атрибутом data-page-theme на <html>.
+*/
+
+:root,
+:root[data-page-theme='light'] {
+	color-scheme: light;
+
+	--page-bg: #ffffff;
+	--page-text: #1f1f1f;
+	--page-panel-bg: #f5f5f5;
+	--page-border: #d9d9d9;
+	--page-muted: #595959;
+	--page-splitter: #d9d9d9;
+}
+
+:root[data-page-theme='dark'] {
+	color-scheme: dark;
+
+	--page-bg: #000000;
+	--page-text: #e6e6e6;
+	--page-panel-bg: #141414;
+	--page-border: #303030;
+	--page-muted: #a6a6a6;
+	--page-splitter: #303030;
+}
+
+html,
+body,
+#root {
+	background-color: var(--page-bg);
+	color: var(--page-text);
+}
+
+[data-graph-theme='light'] {
+	--graph-bg: #ffffff;
+	--graph-text: #1f1f1f;
+	--graph-muted: #797979;
+	--graph-border: #aaaaaa;
+	--graph-panel-bg: #ffffff;
+	--graph-panel-shadow: 0 0 30px #aaaaaa;
+
+	--graph-edge-default: #b1b1b7;
+	--graph-edge-created: #328f4b;
+	--graph-edge-deleted: #ff000044;
+
+	--graph-node-text: #1f1f1f;
+	--graph-node-overlay-default: #ffffff80;
+	--graph-node-overlay-created: #00800080;
+	--graph-node-overlay-deleted: #ff00001a;
+}
+
+[data-graph-theme='dark'] {
+	--graph-bg: #000000;
+	--graph-text: #e6e6e6;
+	--graph-muted: #a6a6a6;
+	--graph-border: #404040;
+	--graph-panel-bg: #141414;
+	--graph-panel-shadow: 0 0 30px #000000;
+
+	--graph-edge-default: #8a8a8a;
+	--graph-edge-created: #4caf50;
+	--graph-edge-deleted: #f4433659;
+
+	--graph-node-text: #e6e6e6;
+	--graph-node-overlay-default: #ffffff0f;
+	--graph-node-overlay-created: #4caf5040;
+	--graph-node-overlay-deleted: #f443362e;
+}
+
+/*
+  Переменные React Flow заданы на самом .react-flow, поэтому перебиваем их
+  удвоенным классом: так селектор специфичнее библиотечного .react-flow.dark.
+*/
+[data-graph-theme='light'] .react-flow.react-flow {
+	--xy-background-color: var(--graph-bg);
+	--xy-background-color-default: var(--graph-bg);
+	--xy-node-background-color-default: #ffffff;
+	--xy-node-color-default: var(--graph-node-text);
+	--xy-edge-stroke-default: var(--graph-edge-default);
+	--xy-handle-background-color-default: #ffffff;
+	--xy-handle-border-color-default: #aaaaaa;
+}
+
+[data-graph-theme='dark'] .react-flow.react-flow {
+	--xy-background-color: var(--graph-bg);
+	--xy-background-color-default: var(--graph-bg);
+	--xy-node-background-color-default: #1a1a1a;
+	--xy-node-color-default: var(--graph-node-text);
+	--xy-node-border-default: 1px solid #333333;
+	--xy-edge-stroke-default: var(--graph-edge-default);
+	--xy-handle-background-color-default: #1a1a1a;
+	--xy-handle-border-color-default: #666666;
+}
+
+/* Иконки в Controls — внешние svg с currentColor, как <img> всегда чёрные. */
+[data-graph-theme='dark'] .react-flow__controls img,
+[data-graph-theme='dark'] .panel-sort_icon {
+	filter: invert(1);
+}

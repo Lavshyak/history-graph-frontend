@@ -172,9 +172,9 @@ function FloatingEdge1(props: EdgeProps<XfEdge>) {
     }, [sourceNode, targetNode, source, pathDelta, deltaMultiplier, extraOffset])
 
     const strokeColor = (() => {
-        if (isGenerallyMarkedForDelete) return '#ff000044'
-        if (data.sourceOrCreated == 'created') return '#328f4b'
-        return '#b1b1b7'
+        if (isGenerallyMarkedForDelete) return 'var(--graph-edge-deleted)'
+        if (data.sourceOrCreated == 'created') return 'var(--graph-edge-created)'
+        return 'var(--graph-edge-default)'
     })()
 
     // Колбэк стабилен, чтобы memo-карточка не перерисовывалась на каждый кадр
@@ -349,13 +349,12 @@ function FloatingEdgeLabelCard1({
                 style={{
                     position: 'absolute',
                     backgroundColor: data.isExplicitlyMarkedForDelete
-                        ? 'red'
+                        ? 'var(--graph-node-overlay-deleted)'
                         : data.sourceOrCreated == 'created'
-                            ? 'green'
-                            : 'white',
+                            ? 'var(--graph-node-overlay-created)'
+                            : 'var(--graph-node-overlay-default)',
                     width: '100%',
                     height: '100%',
-                    opacity: isGenerallyMarkedForDelete ? '0.1' : '0.5',
                     zIndex: -1,
                     borderRadius: 10,
                 }}

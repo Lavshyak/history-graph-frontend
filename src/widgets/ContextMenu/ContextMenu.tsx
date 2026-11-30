@@ -35,7 +35,10 @@ export function ContextMenu({
 				top: top,
 				transform: 'translate(-50%, -50%)',
 				position: 'absolute',
-				backgroundColor: 'chocolate',
+				backgroundColor: 'var(--graph-panel-bg)',
+				color: 'var(--graph-text)',
+				border: '1px solid var(--graph-border)',
+				borderRadius: 6,
 			}}
 			className='context-menu'
 			{...props}
@@ -44,6 +47,11 @@ export function ContextMenu({
 				<small>node: {id}</small>
 			</p>
 			<button
+				style={{
+					color: 'var(--graph-text)',
+					backgroundColor: 'var(--graph-panel-bg)',
+					border: '1px solid var(--graph-border)',
+				}}
 				disabled={!isEditable}
 				onClick={() => {
 					console.log('create, advPos ', { x: xSpawn, y: ySpawn })

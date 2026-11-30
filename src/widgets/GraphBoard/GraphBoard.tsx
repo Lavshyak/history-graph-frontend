@@ -3,11 +3,13 @@ import {useCallback, useContext, useRef, useState} from 'react'
 import '@xyflow/react/dist/style.css'
 import {
     Button,
+    ConfigProvider,
     Divider,
     Flex,
     Space,
     Splitter,
     Switch,
+    theme as antdTheme,
     Typography,
 } from 'antd'
 import {useStore} from 'zustand/react'
@@ -41,6 +43,8 @@ import {useEventHandling} from '@/shared/hooks/useEventHandling.ts'
 import {useGetHistoryGetall} from '@/api/generated/hooks/HistoryHooks/useGetHistoryGetall.ts'
 
 import {useToggleStore} from '@/shared/UiStore/useToggleStore.ts'
+import {useThemeStore} from '@/shared/UiStore/useThemeStore.ts'
+import ThemeToggles from '@/widgets/ThemeToggles/ThemeToggles.tsx'
 import {prettifyGraph} from '@/model/graph/prettifyGraph.ts'
 import GraphChangesSummary from '@/widgets/GraphChangesSummary/GraphChangesSummary.tsx'
 import {useXfNodesLocalStore} from '@/widgets/GraphBoard/hooks/useXfNodesLocalState.ts'
@@ -71,6 +75,7 @@ export function GraphBoard() {
     const [isEditable, setIsEditable] = useState<boolean>(true)
     const [isNodeDragging, setIsNodeDragging] = useState(false)
     const [layoutRevision, setLayoutRevision] = useState(0)
+    const graphTheme = useThemeStore(state => state.graphTheme)
     const {isOpenPanelSortAndSearch} = useToggleStore(state => state)
     const {toggleOpenPanelSearchAndSort, toggleSortGraph} = useToggleStore(
         state => state,
@@ -288,7 +293,7 @@ export function GraphBoard() {
     return (
         <Splitter
             className='all-view-splitter'
-            style={{boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)'}}
+            style={{boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)', backgroundColor: 'var(--page-bg)'}}
         >
             <Splitter.Panel
                 collapsible={{start: true, end: true, showCollapsibleIcon: true}}
@@ -310,7 +315,18 @@ export function GraphBoard() {
                                     max='99%'
                                     defaultSize='99%'
                                 >
-                                    <div style={{color: 'black', backgroundColor: 'white', height: '100%'}}>
+                                    <div
+                                        data-graph-theme={graphTheme}
+                                        style={{color: 'var(--graph-text)', backgroundColor: 'var(--graph-bg)', height: '100%'}}
+                                    >
+                                        <ConfigProvider
+                                            theme={{
+                                                algorithm:
+                                                    graphTheme === 'dark'
+                                                        ? antdTheme.darkAlgorithm
+                                                        : antdTheme.defaultAlgorithm,
+                                            }}
+                                        >
                                         <div style={{height: '100%', width: '100%'}}>
                                             <EditableContext.Provider value={isEditable}>
                                                 <EdgePathPublishRequestContext.Provider
@@ -341,6 +357,7 @@ export function GraphBoard() {
                                                                             onPaneClick,
                                                                             onConnectEnd,
                                                                             connectOnClick: false,
+                                                                            forceColorMode: graphTheme,
                                                                         }}
                                                                     >
                                                                         <ViewportPortal>
@@ -383,16 +400,17 @@ export function GraphBoard() {
                                                 </EdgePathPublishRequestContext.Provider>
                                             </EditableContext.Provider>
                                         </div>
+                                        </ConfigProvider>
                                     </div>
                                 </Splitter.Panel>
                                 <Splitter.Panel defaultSize={"30%"} collapsible={{start: true, end: true, showCollapsibleIcon: true}}>
                                     <div
                                         style={{
-                                            backgroundColor: 'white',
-                                            color: 'black',
+                                            backgroundColor: 'var(--page-panel-bg)',
+                                            color: 'var(--page-text)',
                                             position: 'relative',
                                             left: 0,
-                                            borderTop: '1px solid black',
+                                            borderTop: '1px solid var(--page-border)',
                                             padding: '10px',
                                         }}
                                     >
@@ -410,21 +428,29 @@ export function GraphBoard() {
                                                 push changes
                                             </Button>
                                         </Space>
+                                        <Divider style={{borderColor: 'green'}}/>
+                                        <ThemeToggles/>
                                     </div>
                                     <Divider style={{borderColor: 'green'}}/>
-                                    <div style={{color: 'white'}}>
+                                    <div style={{color: 'var(--page-text)'}}>
                                         Total nodes {xfNodesCount}, edges {xfEdges.length}
                                     </div>
                                     <Divider style={{borderColor: 'green'}}/>
                                     <Divider style={{borderColor: 'green'}}/>
                                     <button
+                                        style={{color: 'var(--page-text)', backgroundColor: 'var(--page-panel-bg)', border: '1px solid var(--page-border)'}}
                                         onClick={() =>
                                             getAllQuery.refetch().then(() => console.log('refetched'))
                                         }
                                     >
                                         update
                                     </button>
-                                    <button onClick={() => forceRerender()}>force rerender</button>
+                                    <button
+                                        style={{color: 'var(--page-text)', backgroundColor: 'var(--page-panel-bg)', border: '1px solid var(--page-border)'}}
+                                        onClick={() => forceRerender()}
+                                    >
+                                        force rerender
+                                    </button>
                                     <Button disabled={!fromJsonToJsonButtonsEnabled} onClick={fromJson}>fromJson</Button>
                                     <Button disabled={!fromJsonToJsonButtonsEnabled} onClick={toJson}>toJson</Button>
                                     <RenderCountView/>

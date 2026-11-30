@@ -142,7 +142,7 @@ export function GraphChangesSummary1() {
         if (edgeData.markedForDeleteBecauseNodes.length > 0) implicitlyMarkedEdgeIds.push(edgeId)
     }
 
-    return <div style={{color: 'white'}}>
+    return <div style={{color: 'var(--page-text)'}}>
         <br/>
         <Card title="Nodes">
             <Card title="Created">
