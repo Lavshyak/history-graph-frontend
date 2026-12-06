@@ -47,6 +47,11 @@ body,
 	--graph-edge-default: #b1b1b7;
 	--graph-edge-created: #328f4b;
 	--graph-edge-deleted: #ff000044;
+	--graph-edge-unknown: #8c8c8c;
+	--graph-edge-theme-relates: #8e44ad;
+	--graph-edge-relates: #1976d2;
+	--graph-edge-references: #e67e22;
+	--graph-edge-influenced: #00897b;
 
 	--graph-node-text: #1f1f1f;
 	--graph-node-overlay-default: #ffffff80;
@@ -65,6 +70,11 @@ body,
 	--graph-edge-default: #8a8a8a;
 	--graph-edge-created: #4caf50;
 	--graph-edge-deleted: #f4433659;
+	--graph-edge-unknown: #b0b0b0;
+	--graph-edge-theme-relates: #ce93d8;
+	--graph-edge-relates: #64b5f6;
+	--graph-edge-references: #ffb74d;
+	--graph-edge-influenced: #4db6ac;
 
 	--graph-node-text: #e6e6e6;
 	--graph-node-overlay-default: #ffffff0f;

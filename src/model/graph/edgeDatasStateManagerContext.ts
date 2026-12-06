@@ -1,5 +1,6 @@
 import {createContext} from "react";
 import {type EdgeDatasStateManager} from "@/model/edge/createEdgeDatasStateManager.ts";
+import type {EdgeData, EdgeDataIdType} from "@/model/edge/edgeData.ts";
 import {createNormalEvent, createNormalKeyedEvent} from "@/shared/lib/events.ts";
 
 export const EdgeDatasStateManagerContext = createContext<EdgeDatasStateManager>({
@@ -8,7 +9,10 @@ export const EdgeDatasStateManagerContext = createContext<EdgeDatasStateManager>
     edgesStateEvents: {
         edgeDataUpdatedEvent: createNormalKeyedEvent(),
         edgeAddedEvent: createNormalEvent(),
-        edgeRemovedEvent: createNormalEvent()
+        edgeRemovedEvent: createNormalEvent<{
+            edgeDataId: EdgeDataIdType
+            edgeData: EdgeData
+        }>()
     },
     updatedEdgeDataIdsSet: new Set(),
     addEdgeFromSource(): void {

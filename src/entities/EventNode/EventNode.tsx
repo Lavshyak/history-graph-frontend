@@ -130,11 +130,29 @@ function EventNode1({ id: thisNodeId }: NodeProps<XfNode>) {
 		},
 	)
 
-	// Списки связей и соседей строятся из менеджеров данных. Связи меняются без
-	// изменения данных ноды, поэтому при открытии меню принудительно
-	// перерисовываемся: подписка на все рёбра заставила бы перерисовываться
-	// каждый узел графа при добавлении любой связи.
+	// Списки связей и соседей строятся из менеджеров данных. Перерисовываем ноду
+	// только при добавлении или удалении связи с участием этой ноды.
 	const [, refreshRelatedElements] = useReducer(revision => revision + 1, 0)
+
+	useEventHandling(
+		edgeDatasStateContext.edgesStateEvents.edgeAddedEvent,
+		({edgeData}) => {
+			const {fromId, toId} = edgeData.currentData
+			if (fromId === thisNodeId || toId === thisNodeId) {
+				refreshRelatedElements()
+			}
+		},
+	)
+
+	useEventHandling(
+		edgeDatasStateContext.edgesStateEvents.edgeRemovedEvent,
+		({edgeData}) => {
+			const {fromId, toId} = edgeData.currentData
+			if (fromId === thisNodeId || toId === thisNodeId) {
+				refreshRelatedElements()
+			}
+		},
+	)
 
 	if (!data) {
 		return <>no data for node id {thisNodeId}</>
