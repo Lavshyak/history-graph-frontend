@@ -15,7 +15,7 @@ import type {NodeDataIdType} from "@/model/node/nodeData.ts";
 type EdgesStateEvents = {
     edgeDataUpdatedEvent: NormalKeyedListenableEvent<{ oldEdgeData: EdgeData, newEdgeData: EdgeData }, EdgeDataIdType>
     edgeAddedEvent: NormalListenableEvent<{ edgeDataId: EdgeDataIdType, edgeData: EdgeData }>
-    edgeRemovedEvent: NormalListenableEvent<{ edgeDataId: EdgeDataIdType }>
+    edgeRemovedEvent: NormalListenableEvent<{ edgeDataId: EdgeDataIdType, edgeData: EdgeData }>
 }
 
 export type EdgeDatasStateManager = {
@@ -43,7 +43,10 @@ export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: Nor
             newEdgeData: EdgeData
         }, EdgeDataIdType>(),
         edgeAddedEvent: createNormalEvent<{ edgeDataId: EdgeDataIdType, edgeData: EdgeData }>(),
-        edgeRemovedEvent: createNormalEvent<{ edgeDataId: EdgeDataIdType }>(),
+        edgeRemovedEvent: createNormalEvent<{
+            edgeDataId: EdgeDataIdType
+            edgeData: EdgeData
+        }>(),
     }
 
     const allEdgeDatasMap: Map<EdgeDataIdType, EdgeData> = new Map()
@@ -74,7 +77,9 @@ export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: Nor
                 }
             }
 
-            edgesStateEvents.edgeRemovedEvent.emit({edgeDataId: edgeId})
+            if (edgeData) {
+                edgesStateEvents.edgeRemovedEvent.emit({edgeDataId: edgeId, edgeData})
+            }
         })
     })
 
@@ -210,12 +215,12 @@ export function createEdgeDatasStateManager(nodeMarkedForDeleteChangedEvent: Nor
             })
         },
         clear() {
-            const edgeIds = [...allEdgeDatasMap.keys()]
+            const removedEdges = [...allEdgeDatasMap.entries()]
             allEdgeDatasMap.clear()
             nodeIdToEdgeIdsMap.clear()
             updatedEdgeDataIdsSet.clear()
-            for (const edgeId of edgeIds) {
-                edgesStateEvents.edgeRemovedEvent.emit({edgeDataId: edgeId})
+            for (const [edgeId, edgeData] of removedEdges) {
+                edgesStateEvents.edgeRemovedEvent.emit({edgeDataId: edgeId, edgeData})
             }
         },
         edgesStateEvents: edgesStateEvents as NormalListenableEventsContainer<typeof edgesStateEvents>,
