@@ -1,5 +1,6 @@
 import {StrictMode} from 'react'
 import {createRoot} from 'react-dom/client'
+import '@/api/axiosSetup.ts'
 //import '@/app/styles/index.css'
 //import App from '@/app/App.tsx'
 //import StressFlow from '@/exampleExperiments/StressFlow.tsx'

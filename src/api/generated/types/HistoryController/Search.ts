@@ -5,7 +5,7 @@
 
 import type { DtoPureHistoryEvent } from "../DtoPureHistoryEvent.ts";
 
-export type GetHistorySearchQueryParams = {
+export type SearchQueryParams = {
     /**
      * @type array | undefined
     */
@@ -23,12 +23,12 @@ export type GetHistorySearchQueryParams = {
 /**
  * @description OK
 */
-export type GetHistorySearch200 = DtoPureHistoryEvent[];
+export type Search200 = DtoPureHistoryEvent[];
 
-export type GetHistorySearchQueryResponse = GetHistorySearch200;
+export type SearchQueryResponse = Search200;
 
-export type GetHistorySearchQuery = {
-    Response: GetHistorySearch200;
-    QueryParams: GetHistorySearchQueryParams;
+export type SearchQuery = {
+    Response: Search200;
+    QueryParams: SearchQueryParams;
     Errors: any;
 };

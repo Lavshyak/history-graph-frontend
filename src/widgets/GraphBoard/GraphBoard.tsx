@@ -40,7 +40,7 @@ import {ForceRerenderContext} from '@/model/graph/forceRerenderContext.ts'
 import {GraphDataHasChangesContext} from '@/model/graph/graphDataHasChangesContext.ts'
 import {NodeDatasStateManagerContext} from '@/model/graph/nodeDatasStateManagerContext.ts'
 import {useEventHandling} from '@/shared/hooks/useEventHandling.ts'
-import {useGetHistoryGetall} from '@/api/generated/hooks/HistoryHooks/useGetHistoryGetall.ts'
+import {useGetAll} from '@/api/generated/hooks/HistoryHooks/useGetAll.ts'
 
 import {useToggleStore} from '@/shared/UiStore/useToggleStore.ts'
 import {useThemeStore} from '@/shared/UiStore/useThemeStore.ts'
@@ -112,7 +112,7 @@ export function GraphBoard() {
     const {xfEdges, addXfEdge, removeXfEdge, applyXfEdgeChanges} =
         useXfEdgesLocalState(edgeDatasStateManager)
 
-    const getAllQuery = useGetHistoryGetall()
+    const getAllQuery = useGetAll()
     const reactFlowInstance = useReactFlow()
 
     const isInitialized = useRef(false)

@@ -10,11 +10,12 @@
 
 ## Backend API client (Kubb)
 
-- `npm run apicodegen` = `node scripts/prepare-openapi.mjs` + `kubb generate`. Script fetches `http://localhost:6513/openapi/v1.json` and writes `tmp/openapi.json` (gitignored). Backend must be running.
-- Do not point kubb at `/openapi/v1.json` directly. ASP.NET MapOpenApi writes `items: {}` for repeated `$ref`s inside nullable arrays (4 of 5 `DtoRelation` groups in `DtoRelationsToAdd`) → kubb makes `unknown[]`. Script copies the surviving `continues.items` into empty groups.
-- Do not switch kubb to `/swagger/v1/swagger.json`. $refs are intact, but Swashbuckle omits `required` arrays (project has `<Nullable>enable` but no `SupportNonNullableReferenceTypes()`), so every DTO field becomes optional/nullable.
+- `npm run apicodegen` = `kubb generate`, reads `http://localhost:6513/openapi/v1.json` directly. Backend must be running. No `scripts/prepare-openapi.mjs`, no `tmp/openapi.json`.
+- Old MapOpenApi bug (`items: {}` for repeated `$ref` in nullable arrays) fixed in backend `WebApi/OpenApi/OpenApiWorkarounds.RestoreArrayItemReferences`. Do not reintroduce the frontend workaround.
+- Swagger now also usable (required, single `application/json`, operationIds), but `/openapi/v1.json` stays the source.
+- Backend `operationId`s drive generated names: `useGetAll`, `useSearch`, `useAddNodesAndEdges` (not `useGetHistoryGetall` etc.).
 - Kubb `dateType: 'date'` only types dates. API sends ISO strings, no runtime conversion. Parse at boundary: `new Date(n.timeFrom)` in `useInitializeEffect.ts`. Types lie.
-- Kubb/axios serializes array query params as `Keywords[]=a`. ASP.NET binds only `Keywords=a`. `GET /History/Search` silently returns `[]` for `Keywords[]=`. Generated `useGetHistorySearch` has no paramsSerializer; pass axios `paramsSerializer: { indexes: null }` or configure before use.
+- Kubb/axios serializes array query params as `Keywords[]=a`. ASP.NET binds only `Keywords=a`. `src/api/axiosSetup.ts` sets `axiosInstance.defaults.paramsSerializer = { indexes: null }`; imported once from `src/main.tsx`. Without it `GET /History/Search` silently returns `[]`.
 - Backend routes: `GET /History/Search` (Keywords, MatchAll, Limit), `GET /History/GetAll`, `POST /History/AddNodesAndEdges` (body `{events, relations}`, result `{eventIds, relationIds}`).
 
 ## Graph navigation

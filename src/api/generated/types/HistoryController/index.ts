@@ -1,3 +1,3 @@
-export type { GetHistoryGetall200, GetHistoryGetallQueryResponse, GetHistoryGetallQuery } from "./GetHistoryGetall.ts";
-export type { GetHistorySearchQueryParams, GetHistorySearch200, GetHistorySearchQueryResponse, GetHistorySearchQuery } from "./GetHistorySearch.ts";
-export type { PostHistoryAddnodesandedges200, PostHistoryAddnodesandedges400, PostHistoryAddnodesandedgesMutationRequest, PostHistoryAddnodesandedgesMutationResponse, PostHistoryAddnodesandedgesMutation } from "./PostHistoryAddnodesandedges.ts";
+export type { AddNodesAndEdges200, AddNodesAndEdges400, AddNodesAndEdgesMutationRequest, AddNodesAndEdgesMutationResponse, AddNodesAndEdgesMutation } from "./AddNodesAndEdges.ts";
+export type { GetAll200, GetAllQueryResponse, GetAllQuery } from "./GetAll.ts";
+export type { SearchQueryParams, Search200, SearchQueryResponse, SearchQuery } from "./Search.ts";

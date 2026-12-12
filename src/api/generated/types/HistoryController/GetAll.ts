@@ -8,11 +8,11 @@ import type { DtoEventsAndRelationships } from "../DtoEventsAndRelationships.ts"
 /**
  * @description OK
 */
-export type GetHistoryGetall200 = DtoEventsAndRelationships;
+export type GetAll200 = DtoEventsAndRelationships;
 
-export type GetHistoryGetallQueryResponse = GetHistoryGetall200;
+export type GetAllQueryResponse = GetAll200;
 
-export type GetHistoryGetallQuery = {
-    Response: GetHistoryGetall200;
+export type GetAllQuery = {
+    Response: GetAll200;
     Errors: any;
 };
