@@ -1,0 +1,1 @@
+{"required":["eventIds","relationIds"],"type":"object","properties":{"eventIds":{"type":"object","additionalProperties":{"type":"string","format":"uuid"}},"relationIds":{"type":"object","additionalProperties":{"type":"string","format":"uuid"}}},"x-readme-ref-name":"DtoAddNodesAndEdgesResult"}

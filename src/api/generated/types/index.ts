@@ -1,18 +1,10 @@
-export type { GetHistoryGetall200, GetHistoryGetallQueryResponse, GetHistoryGetallQuery } from "./HistoryController/GetHistoryGetall.ts"
-export type {
-  PostHistoryAddnodesandedges200,
-  PostHistoryAddnodesandedgesMutationRequest,
-  PostHistoryAddnodesandedgesMutationResponse,
-  PostHistoryAddnodesandedgesMutation,
-} from "./HistoryController/PostHistoryAddnodesandedges.ts"
-export type { AddNodesAndEdgesInput } from './AddNodesAndEdgesInput.ts'
-export type { DtoEventsAndRelationships } from './DtoEventsAndRelationships.ts'
-export type { DtoPureHistoryEvent2 } from './DtoPureHistoryEvent2.ts'
-export type { DtoPureRelationWithIdsAndLabel } from './DtoPureRelationWithIdsAndLabel.ts'
-export type { PureHistoryEvent } from './PureHistoryEvent.ts'
-export type { PureRelationContinue } from './PureRelationContinue.ts'
-export type { PureRelationPureInfluenced } from './PureRelationPureInfluenced.ts'
-export type { PureRelationPureReferences } from './PureRelationPureReferences.ts'
-export type { PureRelationPureRelates } from './PureRelationPureRelates.ts'
-export type { PureRelationPureRelatesTheme } from './PureRelationPureRelatesTheme.ts'
-export type { RelationsToAdd } from './RelationsToAdd.ts'
+export type { DtoAddNodesAndEdgesInput } from "./DtoAddNodesAndEdgesInput.ts";
+export type { DtoAddNodesAndEdgesResult } from "./DtoAddNodesAndEdgesResult.ts";
+export type { DtoEventsAndRelationships } from "./DtoEventsAndRelationships.ts";
+export type { DtoPureHistoryEvent } from "./DtoPureHistoryEvent.ts";
+export type { DtoPureRelationWithIdsAndLabel } from "./DtoPureRelationWithIdsAndLabel.ts";
+export type { DtoRelation } from "./DtoRelation.ts";
+export type { DtoRelationsToAdd } from "./DtoRelationsToAdd.ts";
+export type { GetHistoryGetall200, GetHistoryGetallQueryResponse, GetHistoryGetallQuery } from "./HistoryController/GetHistoryGetall.ts";
+export type { GetHistorySearchQueryParams, GetHistorySearch200, GetHistorySearchQueryResponse, GetHistorySearchQuery } from "./HistoryController/GetHistorySearch.ts";
+export type { PostHistoryAddnodesandedges200, PostHistoryAddnodesandedges400, PostHistoryAddnodesandedgesMutationRequest, PostHistoryAddnodesandedgesMutationResponse, PostHistoryAddnodesandedgesMutation } from "./HistoryController/PostHistoryAddnodesandedges.ts";

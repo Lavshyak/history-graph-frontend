@@ -91,8 +91,9 @@ export function useInitializeEffect(
 				description: n.description,
 				label: 'label',
 				keywords: n.keywords,
-				timeFrom: n.timeFrom,
-				timeTo: n.timeTo,
+				// API присылает ISO-8601 строки, хотя тип Kubb помечает их как Date.
+				timeFrom: new Date(n.timeFrom),
+				timeTo: new Date(n.timeTo),
 				title: n.title,
 				id: n.id,
 			}))

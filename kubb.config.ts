@@ -5,7 +5,9 @@ import { pluginTs } from '@kubb/plugin-ts'
 
 export default defineConfig({
     input: {
-        path: 'http://localhost:6513/openapi/v1.json'
+        // path: 'http://localhost:6513/openapi/v1.json'
+        // (workaround) Written by scripts/prepare-openapi.mjs from the backend /openapi/v1.json.
+        path: './tmp/openapi.json'
     },
     output: {
         path: './src/api/generated',

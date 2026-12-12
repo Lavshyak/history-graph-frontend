@@ -9,7 +9,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "apicodegen": "kubb generate --config kubb.config.ts"
+    "apicodegen": "kubb generate --config kubb.config.ts",
+    "apicodegen-workaround": "node scripts/prepare-openapi.mjs && kubb generate --config kubb.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.75.7",
