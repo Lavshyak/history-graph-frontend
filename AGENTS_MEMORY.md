@@ -23,6 +23,7 @@
 - LICENSE v1.1: proprietary source-available. GitHub repo stays public as-is. Active dev only on Owner's private self-hosted Forgejo. Falny (Forgejo account granted access) in Schedule A.
 - Forbidden: Falny pushing/mirroring/syncing Forgejo code/commits to GitHub or any public location. Owner may publish Forgejo commits (incl. Falny's) to GitHub.
 - Falny GitHub fork may be updated only with commits Owner already pushed to GitHub repo. CONTRIBUTING.md reflects rules.
+- Falny allowed on Forgejo: create branches, push, open/review/approve/merge PRs into any branch — only within granted access level and repo settings. Falny MUST NOT grant access to her Forgejo Fork/copy to anyone not granted access to Owner's original Forgejo repo. Owner may change settings/access anytime.
 
 ## Graph navigation
 

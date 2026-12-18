@@ -37,9 +37,15 @@ contract governs and overrides this document.
 ## How to submit changes
 
 1. Work on your changes in the Forgejo repository (or a Forgejo fork).
-2. Open a pull request to the `main` branch **in Forgejo** (or send a patch to the
+2. Within the access level and repository settings the Owner grants, you may
+   create branches in the Forgejo repository, push commits to them, open
+   pull/merge requests, review and approve them, and merge them into any branch
+   (including the default one). You must not grant access to your Forgejo fork
+   (or any other copy of the Forgejo repository) to anyone the Owner has not
+   granted access to the original Forgejo repository.
+3. Open a pull request to the `main` branch **in Forgejo** (or send a patch to the
    Owner). Do not submit Forgejo-only changes as a GitHub pull request.
-3. Keep commits focused and describe *why* the change is needed.
+4. Keep commits focused and describe *why* the change is needed.
 
 ## Licensing of your contribution
 

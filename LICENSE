@@ -1,5 +1,5 @@
 History Graph — Proprietary Source-Available License
-Version 1.1
+Version 1.2
 
 Copyright (c) 2026 Lavshyak (GitHub: @Lavshyak). All rights reserved.
 
@@ -49,18 +49,25 @@ the Owner.
          Repository, in a Forgejo Fork, and in a public GitHub Fork on
          GitHub;
      (b) modify the Software and create derivative works of it;
-     (c) submit those modifications back to the Forgejo Repository as pull requests, patches or equivalent
-         contributions;
-     (d) run, build and test the Software locally in non-public
+     (c) create branches in the Forgejo Repository, push commits to those
+         branches, open pull/merge requests, review, approve, merge or
+         otherwise accept pull/merge requests into any branch of the
+         Forgejo Repository (including the default branch), in each case
+         only to the extent the access level granted to the collaborator
+         and the Forgejo Repository settings permit;
+     (d) submit those modifications back to the Forgejo Repository as pull
+         requests, patches or equivalent contributions;
+     (e) run, build and test the Software locally in non-public
          environments for development and testing purposes only;
-     (e) keep an existing public GitHub Fork and update it exclusively with
+     (f) keep an existing public GitHub Fork and update it exclusively with
          commits that the Owner has published to the GitHub Repository
          (including commits authored by the collaborator).
    Each Authorized Collaborator must: keep this License and all copyright
    notices intact in every copy and Fork; keep each GitHub Fork public and
    identified as a Fork of the GitHub Repository; keep each Forgejo Fork
-   private and accessible only to accounts granted access by the Owner; and
-   license any Fork or derivative work under this same License.
+   private and accessible only to accounts to which the Owner has granted
+   access to the Forgejo Repository; and license any Fork or derivative work
+   under this same License.
 
    Each Authorized Collaborator MUST NOT push, mirror, publish, transfer or
    otherwise make available on GitHub or any other public location any
@@ -72,6 +79,14 @@ the Owner.
    Only the Owner may publish code from the Forgejo Repository to the
    GitHub Repository, including commits authored by Authorized
    Collaborators.
+
+   Permissions not enabled by Forgejo Repository's
+   settings are not granted here. An Authorized Collaborator MUST NOT grant
+   access to any Forgejo Fork (or copy of the Forgejo Repository) to any
+   person or account that has not been granted access to the Owner's
+   Forgejo Repository by the Owner. The Owner may change access levels,
+   branch protections and repository settings at any time, and may limit
+   or withdraw any of the permissions in this Section 3.
 
 4. RESERVED RIGHTS (OWNER)
    The Owner reserves, and is the sole party entitled to exercise, all
