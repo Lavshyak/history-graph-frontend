@@ -18,6 +18,12 @@
 - Kubb/axios serializes array query params as `Keywords[]=a`. ASP.NET binds only `Keywords=a`. `src/api/axiosSetup.ts` sets `axiosInstance.defaults.paramsSerializer = { indexes: null }`; imported once from `src/main.tsx`. Without it `GET /History/Search` silently returns `[]`.
 - Backend routes: `GET /History/Search` (Keywords, MatchAll, Limit), `GET /History/GetAll`, `POST /History/AddNodesAndEdges` (body `{events, relations}`, result `{eventIds, relationIds}`).
 
+## Licensing / hosting
+
+- LICENSE v1.1: proprietary source-available. GitHub repo stays public as-is. Active dev only on Owner's private self-hosted Forgejo. Falny (Forgejo account granted access) in Schedule A.
+- Forbidden: Falny pushing/mirroring/syncing Forgejo code/commits to GitHub or any public location. Owner may publish Forgejo commits (incl. Falny's) to GitHub.
+- Falny GitHub fork may be updated only with commits Owner already pushed to GitHub repo. CONTRIBUTING.md reflects rules.
+
 ## Graph navigation
 
 - Camera navigation lives in `src/shared/hooks/useGraphNavigation.ts`: `goToNode(id)` and `goToEdge(fromId, toId)`. Both use `fitView` with `minZoom`/`maxZoom` pinned to the current zoom, so navigation pans without changing scale.
