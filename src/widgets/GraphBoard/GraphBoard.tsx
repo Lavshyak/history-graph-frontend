@@ -23,6 +23,7 @@ import {
     ControlButton,
     Controls,
     type FinalConnectionState,
+    type IsValidConnection,
     type NodeChangeset,
     type OnNodesChange,
     useReactFlow, ViewportPortal,
@@ -31,7 +32,7 @@ import {
 
 import type {ContextMenuParams} from '@/widgets/ContextMenu/ContextMenuParams.ts'
 import type {NodeDataIdType} from '@/model/node/nodeData.ts'
-import type {XfNode} from '@/shared/types/xyflow.ts'
+import type {XfEdge, XfNode} from '@/shared/types/xyflow.ts'
 import {EdgeDatasStateManagerContext} from '@/model/graph/edgeDatasStateManagerContext.ts'
 import {XfEdgesContext} from '@/model/graph/xfEdgesContext.ts'
 import {EdgeLabelLayoutProvider} from '@/entities/EdgeLabelLayout/EdgeLabelLayoutProvider.tsx'
@@ -220,16 +221,25 @@ export function GraphBoard() {
 
     const onConnectEnd = useCallback(
         (event: MouseEvent | TouchEvent, connectionState: FinalConnectionState) => {
-            if (connectionState.fromNode && connectionState.toNode) {
+            if (
+                connectionState.fromNode &&
+                connectionState.toNode &&
+                connectionState.fromNode.id !== connectionState.toNode.id
+            ) {
                 edgeDatasStateManager.addEdgeFromCreated({
-                    id: crypto.randomUUID(),
-                    label: 'not defined',
-                    fromId: connectionState.fromNode.id,
-                    toId: connectionState.toNode.id,
-                })
+									id: crypto.randomUUID(),
+									label: 'UNKNOWN',
+									fromId: connectionState.fromNode.id,
+									toId: connectionState.toNode.id,
+								})
             }
         },
         [edgeDatasStateManager],
+    )
+
+    const isValidConnection = useCallback<IsValidConnection<XfEdge>>(
+        connection => connection.source !== connection.target,
+        [],
     )
 
     const edgePathChangedEvent = useRef(createNormalEvent<EdgePathChanging>()).current
@@ -356,6 +366,7 @@ export function GraphBoard() {
                                                                             onPaneContextMenu: onNodeContextMenu,
                                                                             onPaneClick,
                                                                             onConnectEnd,
+                                                                            isValidConnection,
                                                                             connectOnClick: false,
                                                                             forceColorMode: graphTheme,
                                                                         }}
